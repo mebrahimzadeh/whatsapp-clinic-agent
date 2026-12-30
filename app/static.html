@@ -1,0 +1,25 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>WhatsApp simulator — Synthetic demo data</title>
+<style>body{font-family:system-ui,sans-serif;background:#111014;color:#ECE8E1;margin:0;padding:24px}
+.badge{background:#3F2320;color:#E8B5A4;padding:4px 10px;border-radius:6px;font-size:13px}
+#chat{max-width:560px;background:#19181C;border:1px solid #35323A;border-radius:12px;padding:16px;height:420px;overflow:auto}
+.msg{margin:8px 0;padding:10px 14px;border-radius:10px;max-width:80%}
+.me{background:#23473A;margin-right:auto}.agent{background:#232127}
+button,input,select{background:#232127;color:#ECE8E1;border:1px solid #35323A;border-radius:6px;padding:10px}
+#debug{color:#AEA8A1;font-size:13px}pre{direction:ltr;text-align:left;overflow:auto}</style></head>
+<body><h1>شبیه‌ساز واتس‌اپ <span class="badge">Synthetic demo data</span> <span class="badge">WhatsApp simulator</span></h1>
+<p>هیچ پیام واقعی ارسال نمی‌شود؛ یادآوری‌ها در outbox با برچسب Mock — not sent می‌مانند.</p>
+<select id="scenario"><option value="clinic">کلینیک</option><option value="dealership">نمایشگاه</option></select>
+<button onclick="start()">شروع مکالمه</button>
+<div id="chat"></div><p id="debug"></p>
+<input id="text" size="50" placeholder="پیام فارسی بنویسید…">
+<button onclick="send()">ارسال</button>
+<h2>داشبورد کارکنان</h2><button onclick="dash()">به‌روزرسانی</button><pre id="dash"></pre>
+<script>let cid=null;
+async function start(){const r=await fetch('/api/conversations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:document.getElementById('scenario').value})});cid=(await r.json()).id;document.getElementById('chat').innerHTML='';}
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;document.getElementById('chat').appendChild(d);}
+async function send(){if(!cid)await start();const t=document.getElementById('text').value;add(t,'me');
+const r=await fetch(`/api/conversations/${cid}/messages`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+const j=await r.json();add(j.reply,'agent');document.getElementById('debug').textContent=`intent=${j.intent} confidence=${j.confidence} action=${j.action} state=${j.state}`;}
+async function dash(){const m=await(await fetch('/api/metrics/summary')).json();const h=await(await fetch('/api/handoffs')).json();
+document.getElementById('dash').textContent=JSON.stringify({metrics:m,handoffs_open:h.length},null,2);}</script></body></html>

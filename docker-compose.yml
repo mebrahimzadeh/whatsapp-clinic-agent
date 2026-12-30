@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://demo:demo@db:5432/demo
+      REDIS_URL: redis://redis:6379/0
+      LLM_PROVIDER: mock
+      ASR_PROVIDER: mock
+      REMINDER_HOURS_BEFORE: "24"
+    depends_on: [db, redis]
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: demo, POSTGRES_PASSWORD: demo, POSTGRES_DB: demo}
+  redis:
+    image: redis:7
